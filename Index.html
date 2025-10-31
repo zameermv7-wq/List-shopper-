@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+        
+        .exchange-rate {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+        }
+        
+        .exchange-rate label {
+            font-weight: 700;
+            color: #333;
+            font-size: 13px;
+        }
+        
+        .exchange-rate input {
+            width: 70px;
+            padding: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 2px solid #ffc107;
+        }
+        
+        .exchange-rate button {
+            padding: 6px 12px;
+            font-size: 11px;
+            background: #ffc107;
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .exchange-rate button:hover {
+            background: #ffb300;
+        }
+        
+        .exchange-rate span {
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        #itemName {
+            flex: 1 1 100%;
+        }
+        
+        #quantity, #price {
+            flex: 1 1 calc(50% - 5px);
+        }
+        
+        #itemPhoto {
+            flex: 1 1 100%;
+            padding: 10px;
+            font-size: 13px;
+            background: #f8f9fa;
+            border: 2px dashed #667eea;
+            cursor: pointer;
+        }
+        
+        #itemPhoto::file-selector-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        
+        button {
+            flex: 1 1 100%;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: block;
+            overflow-x: auto;
+        }
+        
+        thead, tbody {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+        
+        th {
+            background: #f5f5f5;
+            padding: 10px 5px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 12px;
+        }
+        
+        td {
+            padding: 10px 5px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            word-wrap: break-word;
+        }
+        
+        th:nth-child(1), td:nth-child(1) { width: 25%; }
+        th:nth-child(2), td:nth-child(2) { width: 10%; text-align: center; }
+        th:nth-child(3), td:nth-child(3) { width: 18%; }
+        th:nth-child(4), td:nth-child(4) { width: 18%; }
+        th:nth-child(5), td:nth-child(5) { width: 16%; }
+        th:nth-child(6), td:nth-child(6) { width: 13%; text-align: center; }
+        
+        .item-photo {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .photo-placeholder {
+            width: 40px;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #ccc;
+        }
+        
+        tr:hover {
+            background: #fafafa;
+        }
+        
+        .delete-btn {
+            background: #ff4757;
+            padding: 4px 8px;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+        
+        .delete-btn:hover {
+            background: #ee2f3a;
+        }
+        
+        .total-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .total-row.final {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            padding-top: 10px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .download-section {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .download-btn {
+            background: #48c774;
+            flex: 1;
+            min-width: 70px;
+            padding: 10px;
+            font-size: 12px;
+        }
+        
+        .download-btn:hover {
+            background: #3abb67;
+        }
+        
+        .save-btn {
+            background: #3273dc;
+            width: 100%;
+            margin-top: 8px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .save-btn:hover {
+            background: #2366d1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Shopping List</h1>
+        
+        <div class="exchange-rate">
+            <label>Exchange Rate:</label>
+            <span>1 USD =</span>
+            <input type="number" id="exchangeRate" value="35" min="1" step="0.01">
+            <span>THB</span>
+            <button onclick="updateExchangeRate()">Update</button>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="itemName" placeholder="Item name">
+            <input type="number" id="quantity" placeholder="Qty" min="1" value="1">
+            <input type="number" id="price" placeholder="Price (฿)" min="0" step="0.01">
+            <input type="file" id="itemPhoto" accept="image/*" placeholder="Photo (optional)">
+            <button onclick="addItem()">Add Item</button>
+        </div>
+        
+        <table id="shoppingTable" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price (฿)</th>
+                    <th>Total (฿)</th>
+                    <th>Photo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+        
+        <div id="emptyState" class="empty-state">
+            No items yet. Add your first item above!
+        </div>
+        
+        <div class="total-section" id="totalSection" style="display: none;">
+            <div class="total-row">
+                <span>Total (THB):</span>
+                <span id="totalTHB">฿0.00</span>
+            </div>
+            <div class="total-row final">
+                <span>Total (USD):</span>
+                <span id="totalUSD">$0.00</span>
+            </div>
+            
+            <button class="save-btn" onclick="saveList()">💾 Save List</button>
+            
+            <div class="download-section">
+                <button class="download-btn" onclick="downloadCSV()">📄 CSV</button>
+                <button class="download-btn" onclick="downloadPDF()">📕 PDF</button>
+                <button class="download-btn" onclick="downloadWord()">📘 Word</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let exchangeRate = 35; // 1 USD = 35 THB (approximate)
+        let items = [];
+        
+        // Load saved data on page load
+        window.addEventListener('DOMContentLoaded', loadList);
+        
+        async function loadList() {
+            try {
+                const result = await window.storage.get('shopping-list-data');
+                if (result && result.value) {
+                    const data = JSON.parse(result.value);
+                    items = data.items || [];
+                    exchangeRate = data.exchangeRate || 35;
+                    document.getElementById('exchangeRate').value = exchangeRate;
+                    renderTable();
+                }
+            } catch (error) {
+                // No saved data or error loading
+                console.log('No saved list found');
+            }
+        }
+        
+        async function saveList() {
+            try {
+                const data = {
+                    items: items,
+                    exchangeRate: exchangeRate,
+                    savedAt: new Date().toISOString()
+                };
+                const result = await window.storage.set('shopping-list-data', JSON.stringify(data));
+                if (result) {
+                    alert('✅ List saved successfully! Your list will be here when you return.');
+                } else {
+                    alert('❌ Failed to save list. Please try again.');
+                }
+            } catch (error) {
+                alert('❌ Error saving list: ' + error.message);
+            }
+        }
+        
+        function updateExchangeRate() {
+            const newRate = parseFloat(document.getElementById('exchangeRate').value);
+            if (newRate > 0) {
+                exchangeRate = newRate;
+                renderTable();
+                alert(`Exchange rate updated to 1 USD = ${exchangeRate.toFixed(2)} THB`);
+            } else {
+                alert('Please enter a valid exchange rate');
+            }
+        }
+        
+        function addItem() {
+            const name = document.getElementById('itemName').value.trim();
+            const qty = parseInt(document.getElementById('quantity').value) || 1;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const photoInput = document.getElementById('itemPhoto');
+            
+            if (!name || price <= 0) {
+                alert('Please enter a valid item name and price');
+                return;
+            }
+            
+            // Handle photo if provided
+            if (photoInput.files && photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    items.push({
+                        name: name,
+                        quantity: qty,
+                        price: price,
+                        total: qty * price,
+                        photo: e.target.result
+                    });
+                    resetForm();
+                    renderTable();
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                items.push({
+                    name: name,
+                    quantity: qty,
+                    price: price,
+                    total: qty * price,
+                    photo: null
+                });
+                resetForm();
+                renderTable();
+            }
+        }
+        
+        function resetForm() {
+            document.getElementById('itemName').value = '';
+            document.getElementById('quantity').value = '1';
+            document.getElementById('price').value = '';
+            document.getElementById('itemPhoto').value = '';
+        }
+        
+        function deleteItem(index) {
+            items.splice(index, 1);
+            renderTable();
+        }
+        
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const table = document.getElementById('shoppingTable');
+            const emptyState = document.getElementById('emptyState');
+            const totalSection = document.getElementById('totalSection');
+            
+            if (items.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+                totalSection.style.display = 'none';
+                return;
+            }
+            
+            table.style.display = 'table';
+            emptyState.style.display = 'none';
+            totalSection.style.display = 'block';
+            
+            tbody.innerHTML = '';
+            let grandTotal = 0;
+            
+            items.forEach((item, index) => {
+                grandTotal += item.total;
+                
+                const photoHTML = item.photo 
+                    ? `<img src="${item.photo}" class="item-photo" onclick="viewPhoto('${item.photo}')" alt="${item.name}">` 
+                    : '<div class="photo-placeholder">📷</div>';
+                
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>฿${item.price.toFixed(2)}</td>
+                    <td>฿${item.total.toFixed(2)}</td>
+                    <td>${photoHTML}</td>
+                    <td><button class="delete-btn" onclick="deleteItem(${index})">Del</button></td>
+                `;
+            });
+            
+            document.getElementById('totalTHB').textContent = `฿${grandTotal.toFixed(2)}`;
+            document.getElementById('totalUSD').textContent = `${(grandTotal / exchangeRate).toFixed(2)}`;
+        }
+        
+        function viewPhoto(photoData) {
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html>
+                <head><title>Item Photo</title></head>
+                <body style="margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#000;">
+                    <img src="${photoData}" style="max-width:100%;max-height:100vh;">
+                </body>
+                </html>
+            `);
+        }
+        
+        // Allow adding items with Enter key
+        document.getElementById('itemName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addItem();
+        });
+        document.getElementById('quantity').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addItem();
+        });
+        document.getElementById('price').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addItem();
+        });
+        
+        function downloadCSV() {
+            let csv = 'Item,Quantity,Price (THB),Total (THB)\n';
+            let grandTotal = 0;
+            
+            items.forEach(item => {
+                csv += `"${item.name}",${item.quantity},${item.price.toFixed(2)},${item.total.toFixed(2)}\n`;
+                grandTotal += item.total;
+            });
+            
+            csv += `\nTotal (THB):,,,${grandTotal.toFixed(2)}\n`;
+            csv += `Total (USD):,,,${(grandTotal / exchangeRate).toFixed(2)}\n`;
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'shopping-list.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+        
+        function downloadPDF() {
+            const content = generateDocumentContent();
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'shopping-list.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+            alert('Note: Downloaded as TXT. For PDF, please copy and paste into a word processor and save as PDF.');
+        }
+        
+        function downloadWord() {
+            const content = generateDocumentContent();
+            const html = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+                <head><meta charset='utf-8'></head>
+                <body>
+                    <h1>Shopping List</h1>
+                    <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+                        <tr>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Price (THB)</th>
+                            <th>Total (THB)</th>
+                        </tr>
+                        ${items.map(item => `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td>${item.quantity}</td>
+                                <td>฿${item.price.toFixed(2)}</td>
+                                <td>฿${item.total.toFixed(2)}</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                    <p><strong>Total (THB): ฿${items.reduce((sum, item) => sum + item.total, 0).toFixed(2)}</strong></p>
+                    <p><strong>Total (USD): ${(items.reduce((sum, item) => sum + item.total, 0) / exchangeRate).toFixed(2)}</strong></p>
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob([html], { type: 'application/msword' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'shopping-list.doc';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+        
+        function generateDocumentContent() {
+            let content = 'SHOPPING LIST\n\n';
+            content += 'Item\t\tQuantity\tPrice (THB)\tTotal (THB)\n';
+            content += '='.repeat(60) + '\n';
+            
+            let grandTotal = 0;
+            items.forEach(item => {
+                content += `${item.name}\t\t${item.quantity}\t\t฿${item.price.toFixed(2)}\t\t฿${item.total.toFixed(2)}\n`;
+                grandTotal += item.total;
+            });
+            
+            content += '='.repeat(60) + '\n';
+            content += `\nTotal (THB): ฿${grandTotal.toFixed(2)}\n`;
+            content += `Total (USD): ${(grandTotal / exchangeRate).toFixed(2)}\n`;
+            
+            return content;
+        }
+    </script>
+</body>
+</html>
